@@ -8,7 +8,7 @@
 
 API REST para la gestión de una clínica con varios médicos: agenda de citas, expedientes clínicos, chat entre pacientes y clínica, y recordatorios de citas por correo (WhatsApp más adelante).
 
-> **Estado:** en desarrollo. Fases 1–10 completadas (configuración base, base de datos, autenticación y roles, catálogos, citas, pruebas e integración continua, expediente clínico y auditoría, chat en tiempo real, recordatorios de citas por correo, archivos adjuntos). Fase 11 en curso: la documentación con OpenAPI y el refuerzo de seguridad están listos; sigue el despliegue. WhatsApp se agregará después como un segundo canal de recordatorios.
+> **Estado:** en desarrollo. Fases 1–10 completadas (configuración base, base de datos, autenticación y roles, catálogos, citas, pruebas e integración continua, expediente clínico y auditoría, chat en tiempo real, recordatorios de citas por correo, archivos adjuntos). Fase 11 en curso: la documentación con OpenAPI, el refuerzo de seguridad y el build de producción están listos; sigue desplegar en la plataforma que se elija (ver [Producción](#producción)). WhatsApp se agregará después como un segundo canal de recordatorios.
 > Proyecto de portafolio. Todos los datos de pruebas son **ficticios**.
 
 ## Funcionalidades
@@ -589,7 +589,7 @@ Cada módulo agrupa su schema de validación, tipos, acceso a datos, controlador
 8. ~~Chat en tiempo real~~ ✅
 9. ~~Recordatorios de citas (correo)~~ ✅ — canal de WhatsApp pendiente
 10. ~~Archivos adjuntos~~ ✅
-11. Documentación, seguridad y despliegue — documentación con OpenAPI ✅, seguridad ✅
+11. Documentación, seguridad y despliegue — documentación con OpenAPI ✅, seguridad ✅, build de producción ✅, falta desplegar en una plataforma
 
 ## Seguridad
 

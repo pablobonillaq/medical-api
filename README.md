@@ -8,7 +8,7 @@
 
 REST API for managing a multi-doctor clinic: appointment scheduling, electronic medical records, patient–clinic chat, and appointment reminders by email (WhatsApp planned).
 
-> **Status:** in development. Phases 1–10 completed (base setup, database, authentication and roles, catalogs, appointments, tests and CI, medical records and audit log, real-time chat, appointment reminders by email, file attachments). Phase 11 in progress: OpenAPI documentation and security hardening are done; deployment comes next. WhatsApp will be added later as a second reminder channel.
+> **Status:** in development. Phases 1–10 completed (base setup, database, authentication and roles, catalogs, appointments, tests and CI, medical records and audit log, real-time chat, appointment reminders by email, file attachments). Phase 11 in progress: OpenAPI documentation, security hardening and the production build are done; deploying on the chosen platform comes next (see [Running in production](#running-in-production)). WhatsApp will be added later as a second reminder channel.
 > Portfolio project. All test data is **fictitious**.
 
 ## Features
@@ -589,7 +589,7 @@ Each module groups its validation schema, types, data access, controller, routes
 8. ~~Real-time chat~~ ✅
 9. ~~Appointment reminders (email)~~ ✅ — WhatsApp channel pending
 10. ~~File attachments~~ ✅
-11. Documentation, security and deployment — OpenAPI documentation ✅, security ✅
+11. Documentation, security and deployment — OpenAPI documentation ✅, security ✅, production build ✅, deploying on a platform pending
 
 ## Security
 
