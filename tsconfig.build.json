@@ -1,0 +1,10 @@
+{
+  // What runs in production: the API compiled to JavaScript in dist/, without the tests
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "exclude": ["src/**/*.test.ts", "src/test"]
+}

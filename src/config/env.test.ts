@@ -17,7 +17,15 @@ describe('parseEnv', () => {
       REMINDERS_ENABLED: true,
       TRUST_PROXY: 0,
       RATE_LIMIT_ENABLED: true,
+      KEEP_ALIVE_TIMEOUT_MS: 65_000,
+      SHUTDOWN_TIMEOUT_MS: 10_000,
     })
+  })
+
+  it('rejects timeouts shorter than a second', () => {
+    expect(() => parseEnv({ ...valid, KEEP_ALIVE_TIMEOUT_MS: '500' })).toThrow(
+      'KEEP_ALIVE_TIMEOUT_MS',
+    )
   })
 
   it('rejects a database URL that is not PostgreSQL', () => {

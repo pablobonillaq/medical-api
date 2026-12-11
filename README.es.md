@@ -82,29 +82,31 @@ Todos los correos (como los recordatorios de citas) llegan a Mailpit, nunca a bu
 
 ## Variables de entorno
 
-| Variable             | Descripción                                                                                                  | Ejemplo                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `NODE_ENV`           | Entorno: `development`, `test` o `production`                                                                | `development`                                                           |
-| `PORT`               | Puerto en el que corre la API                                                                                | `3000`                                                                  |
-| `POSTGRES_USER`      | Usuario de PostgreSQL que crea Docker                                                                        | `medical`                                                               |
-| `POSTGRES_PASSWORD`  | Contraseña de PostgreSQL que crea Docker                                                                     | `medical`                                                               |
-| `POSTGRES_DB`        | Base de datos que crea Docker                                                                                | `medical_api`                                                           |
-| `DATABASE_URL`       | Cadena de conexión que usan Prisma y la API                                                                  | `postgresql://medical:medical@localhost:5433/medical_api?schema=public` |
-| `JWT_SECRET`         | Clave para firmar los tokens JWT                                                                             | una cadena larga y aleatoria                                            |
-| `CLINIC_TIMEZONE`    | Zona horaria de la clínica (IANA). Los horarios usan hora local; las citas se guardan en UTC                 | `America/Mexico_City`                                                   |
-| `UPLOADS_DIR`        | Carpeta de los archivos subidos (relativa a donde se inicia la API). Nunca se sube a git                     | `storage/uploads`                                                       |
-| `CLINIC_NAME`        | Nombre de la clínica en los mensajes a pacientes                                                             | `Clínica`                                                               |
-| `SMTP_HOST`          | Servidor SMTP para enviar correos (Mailpit en desarrollo)                                                    | `localhost`                                                             |
-| `SMTP_PORT`          | Puerto SMTP                                                                                                  | `1025`                                                                  |
-| `SMTP_SECURE`        | Usar TLS desde el inicio de la conexión (normalmente `true` con el puerto 465)                               | `false`                                                                 |
-| `SMTP_USER`          | Usuario SMTP (omítelo junto con `SMTP_PASSWORD` si no se necesita)                                           |                                                                         |
-| `SMTP_PASSWORD`      | Contraseña SMTP                                                                                              |                                                                         |
-| `MAIL_FROM`          | Remitente de los correos                                                                                     | `Clínica <no-reply@clinica.test>`                                       |
-| `REMINDERS_ENABLED`  | Inicia el proceso que envía los recordatorios                                                                | `true`                                                                  |
-| `TRUST_PROXY`        | Cuántos proxies hay delante de la API (0: ninguno). Necesario para leer la IP del cliente detrás de un proxy | `0`                                                                     |
-| `RATE_LIMIT_ENABLED` | Activa o desactiva los límites de peticiones (solo las pruebas los desactivan)                               | `true`                                                                  |
-| `ADMIN_EMAIL`        | Email de la primera cuenta de admin que crea el seed                                                         | `admin@clinica.test`                                                    |
-| `ADMIN_PASSWORD`     | Contraseña de esa cuenta de admin (mínimo 12 caracteres)                                                     | una contraseña larga                                                    |
+| Variable                | Descripción                                                                                                  | Ejemplo                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `NODE_ENV`              | Entorno: `development`, `test` o `production`                                                                | `development`                                                           |
+| `PORT`                  | Puerto en el que corre la API                                                                                | `3000`                                                                  |
+| `POSTGRES_USER`         | Usuario de PostgreSQL que crea Docker                                                                        | `medical`                                                               |
+| `POSTGRES_PASSWORD`     | Contraseña de PostgreSQL que crea Docker                                                                     | `medical`                                                               |
+| `POSTGRES_DB`           | Base de datos que crea Docker                                                                                | `medical_api`                                                           |
+| `DATABASE_URL`          | Cadena de conexión que usan Prisma y la API                                                                  | `postgresql://medical:medical@localhost:5433/medical_api?schema=public` |
+| `JWT_SECRET`            | Clave para firmar los tokens JWT                                                                             | una cadena larga y aleatoria                                            |
+| `CLINIC_TIMEZONE`       | Zona horaria de la clínica (IANA). Los horarios usan hora local; las citas se guardan en UTC                 | `America/Mexico_City`                                                   |
+| `UPLOADS_DIR`           | Carpeta de los archivos subidos (relativa a donde se inicia la API). Nunca se sube a git                     | `storage/uploads`                                                       |
+| `CLINIC_NAME`           | Nombre de la clínica en los mensajes a pacientes                                                             | `Clínica`                                                               |
+| `SMTP_HOST`             | Servidor SMTP para enviar correos (Mailpit en desarrollo)                                                    | `localhost`                                                             |
+| `SMTP_PORT`             | Puerto SMTP                                                                                                  | `1025`                                                                  |
+| `SMTP_SECURE`           | Usar TLS desde el inicio de la conexión (normalmente `true` con el puerto 465)                               | `false`                                                                 |
+| `SMTP_USER`             | Usuario SMTP (omítelo junto con `SMTP_PASSWORD` si no se necesita)                                           |                                                                         |
+| `SMTP_PASSWORD`         | Contraseña SMTP                                                                                              |                                                                         |
+| `MAIL_FROM`             | Remitente de los correos                                                                                     | `Clínica <no-reply@clinica.test>`                                       |
+| `REMINDERS_ENABLED`     | Inicia el proceso que envía los recordatorios                                                                | `true`                                                                  |
+| `TRUST_PROXY`           | Cuántos proxies hay delante de la API (0: ninguno). Necesario para leer la IP del cliente detrás de un proxy | `0`                                                                     |
+| `RATE_LIMIT_ENABLED`    | Activa o desactiva los límites de peticiones (solo las pruebas los desactivan)                               | `true`                                                                  |
+| `KEEP_ALIVE_TIMEOUT_MS` | Cuánto sigue abierta una conexión sin uso, más que el tiempo de espera del proxy de enfrente                 | `65000`                                                                 |
+| `SHUTDOWN_TIMEOUT_MS`   | Cuánto puede tardar la API en detenerse con `SIGTERM` antes de salir de todos modos                          | `10000`                                                                 |
+| `ADMIN_EMAIL`           | Email de la primera cuenta de admin que crea el seed                                                         | `admin@clinica.test`                                                    |
+| `ADMIN_PASSWORD`        | Contraseña de esa cuenta de admin (mínimo 12 caracteres)                                                     | una contraseña larga                                                    |
 
 Los valores de `POSTGRES_*` deben coincidir con el usuario, la contraseña y la base de datos de `DATABASE_URL`. Las variables `ADMIN_*` solo las usa `npm run db:seed`.
 
@@ -113,6 +115,8 @@ Los valores de `POSTGRES_*` deben coincidir con el usuario, la contraseña y la 
 | Comando                 | Descripción                                                                             |
 | ----------------------- | --------------------------------------------------------------------------------------- |
 | `npm run dev`           | Inicia el servidor en modo desarrollo con recarga automática                            |
+| `npm run build`         | Compila la API a JavaScript en `dist/` (`tsconfig.build.json`, sin las pruebas)         |
+| `npm start`             | Inicia la API compilada (`dist/index.js`), como en producción                           |
 | `npm run typecheck`     | Verifica los tipos con TypeScript                                                       |
 | `npm run lint`          | Revisa el código con ESLint                                                             |
 | `npm run format`        | Formatea el código con Prettier                                                         |
@@ -125,10 +129,28 @@ Los valores de `POSTGRES_*` deben coincidir con el usuario, la contraseña y la 
 | `npm run db:up`         | Levanta el contenedor de PostgreSQL                                                     |
 | `npm run db:down`       | Detiene el contenedor de PostgreSQL (los datos se conservan)                            |
 | `npm run db:migrate`    | Crea y aplica migraciones a partir del schema de Prisma                                 |
+| `npm run db:deploy`     | Aplica las migraciones pendientes sin crear nuevas, como en producción                  |
 | `npm run db:generate`   | Genera el cliente de Prisma                                                             |
 | `npm run db:studio`     | Abre Prisma Studio para ver los datos                                                   |
 | `npm run db:seed`       | Crea la primera cuenta de admin (se puede ejecutar varias veces)                        |
 | `npm run mail:test`     | Envía un recordatorio de ejemplo por el servidor SMTP configurado (Mailpit por defecto) |
+
+## Producción
+
+```bash
+npm ci              # con las dependencias de desarrollo: el build, Prisma y el seed las usan
+npm run build       # compila a dist/
+npm run db:deploy   # aplica las migraciones pendientes
+npm run db:seed     # solo la primera vez: crea la cuenta de admin (ADMIN_EMAIL, ADMIN_PASSWORD)
+npm start
+```
+
+- **Variables:** `NODE_ENV=production` (cookie segura, sin `/docs` ni páginas de demo), un `JWT_SECRET` propio de al menos 32 caracteres, el `DATABASE_URL` de producción, un servidor SMTP real y `MAIL_FROM`. Guárdalas en los secretos de la plataforma, nunca en el repositorio.
+- **Detrás de un proxy o balanceador:** `TRUST_PROXY` con el número de proxies, y `KEEP_ALIVE_TIMEOUT_MS` mayor que el tiempo de espera del proxy (65 s cubre los 60 s habituales), para que nunca reutilice una conexión que la API acaba de cerrar (un 502 para el visitante).
+- **Una instancia o varias:** el worker de recordatorios corre donde `REMINDERS_ENABLED=true`; con varias instancias, déjalo activo en una sola. Socket.IO guarda las salas del chat en memoria, así que necesita una sola instancia (o sesiones fijas y un adaptador, que no se incluyen).
+- **Archivos:** `UPLOADS_DIR` debe estar en un disco persistente, para que los adjuntos sobrevivan a un nuevo despliegue.
+- **Apagado:** con `SIGTERM` (un nuevo despliegue) la API termina el recordatorio en curso, cierra los sockets y el servidor HTTP después de las peticiones en curso, y se desconecta de la base de datos. Si tarda más de `SHUTDOWN_TIMEOUT_MS`, sale con error antes de que la plataforma la mate.
+- **Revisión de salud:** `GET /health` responde 503 cuando la base de datos no está disponible.
 
 ## Pruebas
 
@@ -153,7 +175,7 @@ npm run test:coverage  # reporte en coverage/index.html
 
 ### Integración continua
 
-En cada push a `master` y en cada pull request, [GitHub Actions](.github/workflows/ci.yml) levanta un servicio de PostgreSQL 18 y ejecuta la verificación de tipos, ESLint, la revisión de Prettier y todas las pruebas con cobertura. Después envía el reporte de cobertura a **SonarQube Cloud**, que evalúa el Quality Gate (bugs, vulnerabilidades, code smells, duplicación y cobertura del código nuevo).
+En cada push a `master` y en cada pull request, [GitHub Actions](.github/workflows/ci.yml) levanta un servicio de PostgreSQL 18 y ejecuta la verificación de tipos, ESLint, la revisión de Prettier, el build de producción y todas las pruebas con cobertura. Después envía el reporte de cobertura a **SonarQube Cloud**, que evalúa el Quality Gate (bugs, vulnerabilidades, code smells, duplicación y cobertura del código nuevo).
 
 ## Endpoints
 
@@ -426,6 +448,7 @@ src/
 │   ├── events.ts          # EventEmitter tipado para eventos de dominio (p. ej. se guardó un mensaje)
 │   ├── mail/              # interfaz MailTransport y SMTP con Nodemailer
 │   ├── middlewares/       # manejadores de 404 y de errores, límites de peticiones
+│   ├── server/            # tiempos de espera HTTP para el proxy de enfrente, y el apagado ordenado
 │   ├── schemas/           # schemas de Zod compartidos (ids, nombres, paginación, ayudas para PATCH)
 │   ├── storage/           # interfaz FileStorage y su implementación en disco local
 │   └── utils/             # utilidades: omitUndefined, HH:mm ↔ minutos, zona horaria de la clínica ↔ UTC, lectura de cookies

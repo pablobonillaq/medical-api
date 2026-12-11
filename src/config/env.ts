@@ -49,6 +49,12 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   // Limits requests per IP and per user. Only the test runs turn it off (vitest.config.ts).
   RATE_LIMIT_ENABLED: z.stringbool().default(true),
+  // How long an idle connection stays open: longer than the idle timeout of the proxy in front
+  // of the API (60 s on many load balancers), so the proxy never reuses one the API just closed
+  KEEP_ALIVE_TIMEOUT_MS: z.coerce.number().int().min(1_000).default(65_000),
+  // How long the API may take to stop (SIGTERM) before it exits anyway. Keep it below the grace
+  // period of the platform, which kills the process after it
+  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).default(10_000),
 })
 
 // Throws with every problem listed. At startup that stops the API before it serves anything.

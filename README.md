@@ -82,53 +82,75 @@ Every email (such as appointment reminders) goes to Mailpit, never to real inbox
 
 ## Environment variables
 
-| Variable             | Description                                                                                    | Example                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `NODE_ENV`           | Environment: `development`, `test` or `production`                                             | `development`                                                           |
-| `PORT`               | Port the API runs on                                                                           | `3000`                                                                  |
-| `POSTGRES_USER`      | PostgreSQL user created by Docker                                                              | `medical`                                                               |
-| `POSTGRES_PASSWORD`  | PostgreSQL password created by Docker                                                          | `medical`                                                               |
-| `POSTGRES_DB`        | Database created by Docker                                                                     | `medical_api`                                                           |
-| `DATABASE_URL`       | Connection string used by Prisma and the API                                                   | `postgresql://medical:medical@localhost:5433/medical_api?schema=public` |
-| `JWT_SECRET`         | Secret key used to sign JWTs                                                                   | a long random string                                                    |
-| `CLINIC_TIMEZONE`    | Clinic time zone (IANA). Schedules use local time; appointments are stored in UTC              | `America/Mexico_City`                                                   |
-| `UPLOADS_DIR`        | Folder for uploaded files (relative to where the API starts). Never committed                  | `storage/uploads`                                                       |
-| `CLINIC_NAME`        | Clinic name shown in messages to patients                                                      | `Clínica`                                                               |
-| `SMTP_HOST`          | SMTP server for outgoing email (Mailpit in development)                                        | `localhost`                                                             |
-| `SMTP_PORT`          | SMTP port                                                                                      | `1025`                                                                  |
-| `SMTP_SECURE`        | Use TLS from the start of the connection (usually `true` with port 465)                        | `false`                                                                 |
-| `SMTP_USER`          | SMTP user (leave it out together with `SMTP_PASSWORD` when not needed)                         |                                                                         |
-| `SMTP_PASSWORD`      | SMTP password                                                                                  |                                                                         |
-| `MAIL_FROM`          | Sender of the emails                                                                           | `Clínica <no-reply@clinica.test>`                                       |
-| `REMINDERS_ENABLED`  | Starts the worker that sends reminders                                                         | `true`                                                                  |
-| `TRUST_PROXY`        | Number of proxies in front of the API (0: none). Needed to read the client's IP behind a proxy | `0`                                                                     |
-| `RATE_LIMIT_ENABLED` | Turns the rate limits on or off (only the tests turn them off)                                 | `true`                                                                  |
-| `ADMIN_EMAIL`        | Email of the first admin account created by the seed                                           | `admin@clinica.test`                                                    |
-| `ADMIN_PASSWORD`     | Password of that admin account (at least 12 characters)                                        | a long password                                                         |
+| Variable                | Description                                                                                    | Example                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `NODE_ENV`              | Environment: `development`, `test` or `production`                                             | `development`                                                           |
+| `PORT`                  | Port the API runs on                                                                           | `3000`                                                                  |
+| `POSTGRES_USER`         | PostgreSQL user created by Docker                                                              | `medical`                                                               |
+| `POSTGRES_PASSWORD`     | PostgreSQL password created by Docker                                                          | `medical`                                                               |
+| `POSTGRES_DB`           | Database created by Docker                                                                     | `medical_api`                                                           |
+| `DATABASE_URL`          | Connection string used by Prisma and the API                                                   | `postgresql://medical:medical@localhost:5433/medical_api?schema=public` |
+| `JWT_SECRET`            | Secret key used to sign JWTs                                                                   | a long random string                                                    |
+| `CLINIC_TIMEZONE`       | Clinic time zone (IANA). Schedules use local time; appointments are stored in UTC              | `America/Mexico_City`                                                   |
+| `UPLOADS_DIR`           | Folder for uploaded files (relative to where the API starts). Never committed                  | `storage/uploads`                                                       |
+| `CLINIC_NAME`           | Clinic name shown in messages to patients                                                      | `Clínica`                                                               |
+| `SMTP_HOST`             | SMTP server for outgoing email (Mailpit in development)                                        | `localhost`                                                             |
+| `SMTP_PORT`             | SMTP port                                                                                      | `1025`                                                                  |
+| `SMTP_SECURE`           | Use TLS from the start of the connection (usually `true` with port 465)                        | `false`                                                                 |
+| `SMTP_USER`             | SMTP user (leave it out together with `SMTP_PASSWORD` when not needed)                         |                                                                         |
+| `SMTP_PASSWORD`         | SMTP password                                                                                  |                                                                         |
+| `MAIL_FROM`             | Sender of the emails                                                                           | `Clínica <no-reply@clinica.test>`                                       |
+| `REMINDERS_ENABLED`     | Starts the worker that sends reminders                                                         | `true`                                                                  |
+| `TRUST_PROXY`           | Number of proxies in front of the API (0: none). Needed to read the client's IP behind a proxy | `0`                                                                     |
+| `RATE_LIMIT_ENABLED`    | Turns the rate limits on or off (only the tests turn them off)                                 | `true`                                                                  |
+| `KEEP_ALIVE_TIMEOUT_MS` | How long an idle connection stays open, longer than the idle timeout of the proxy in front     | `65000`                                                                 |
+| `SHUTDOWN_TIMEOUT_MS`   | How long the API may take to stop on `SIGTERM` before it exits anyway                          | `10000`                                                                 |
+| `ADMIN_EMAIL`           | Email of the first admin account created by the seed                                           | `admin@clinica.test`                                                    |
+| `ADMIN_PASSWORD`        | Password of that admin account (at least 12 characters)                                        | a long password                                                         |
 
 The `POSTGRES_*` values must match the user, password and database in `DATABASE_URL`. `ADMIN_*` are only used by `npm run db:seed`.
 
 ## Scripts
 
-| Command                 | Description                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `npm run dev`           | Starts the development server with hot reload                                   |
-| `npm run typecheck`     | Type-checks the code with TypeScript                                            |
-| `npm run lint`          | Lints the code with ESLint                                                      |
-| `npm run format`        | Formats the code with Prettier                                                  |
-| `npm run check`         | Runs typecheck, lint, the format check and the unit tests                       |
-| `npm test`              | Runs all tests (unit and integration)                                           |
-| `npm run test:unit`     | Runs the unit tests (no database needed)                                        |
-| `npm run test:int`      | Runs the integration tests against the test database                            |
-| `npm run test:watch`    | Runs the unit tests in watch mode                                               |
-| `npm run test:coverage` | Runs all tests and generates the coverage report                                |
-| `npm run db:up`         | Starts the PostgreSQL container                                                 |
-| `npm run db:down`       | Stops the PostgreSQL container (data is kept)                                   |
-| `npm run db:migrate`    | Creates and applies migrations from the Prisma schema                           |
-| `npm run db:generate`   | Generates the Prisma client                                                     |
-| `npm run db:studio`     | Opens Prisma Studio to browse the data                                          |
-| `npm run db:seed`       | Creates the first admin account (safe to run more than once)                    |
-| `npm run mail:test`     | Sends a sample reminder through the configured SMTP server (Mailpit by default) |
+| Command                 | Description                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`           | Starts the development server with hot reload                                        |
+| `npm run build`         | Compiles the API to JavaScript in `dist/` (`tsconfig.build.json`, without the tests) |
+| `npm start`             | Starts the compiled API (`dist/index.js`), as in production                          |
+| `npm run typecheck`     | Type-checks the code with TypeScript                                                 |
+| `npm run lint`          | Lints the code with ESLint                                                           |
+| `npm run format`        | Formats the code with Prettier                                                       |
+| `npm run check`         | Runs typecheck, lint, the format check and the unit tests                            |
+| `npm test`              | Runs all tests (unit and integration)                                                |
+| `npm run test:unit`     | Runs the unit tests (no database needed)                                             |
+| `npm run test:int`      | Runs the integration tests against the test database                                 |
+| `npm run test:watch`    | Runs the unit tests in watch mode                                                    |
+| `npm run test:coverage` | Runs all tests and generates the coverage report                                     |
+| `npm run db:up`         | Starts the PostgreSQL container                                                      |
+| `npm run db:down`       | Stops the PostgreSQL container (data is kept)                                        |
+| `npm run db:migrate`    | Creates and applies migrations from the Prisma schema                                |
+| `npm run db:deploy`     | Applies the pending migrations without creating new ones, as in production           |
+| `npm run db:generate`   | Generates the Prisma client                                                          |
+| `npm run db:studio`     | Opens Prisma Studio to browse the data                                               |
+| `npm run db:seed`       | Creates the first admin account (safe to run more than once)                         |
+| `npm run mail:test`     | Sends a sample reminder through the configured SMTP server (Mailpit by default)      |
+
+## Running in production
+
+```bash
+npm ci              # with the dev dependencies: the build, Prisma and the seed use them
+npm run build       # compiles to dist/
+npm run db:deploy   # applies the pending migrations
+npm run db:seed     # only the first time: creates the admin account (ADMIN_EMAIL, ADMIN_PASSWORD)
+npm start
+```
+
+- **Variables:** `NODE_ENV=production` (secure cookie, no `/docs` nor demo pages), a `JWT_SECRET` of its own of at least 32 characters, the production `DATABASE_URL`, a real SMTP server and `MAIL_FROM`. Keep them in the platform's secrets, never in the repository.
+- **Behind a proxy or load balancer:** `TRUST_PROXY` with the number of proxies, and `KEEP_ALIVE_TIMEOUT_MS` above the proxy's idle timeout (65 s covers the usual 60 s), so it never reuses a connection the API just closed (a 502 for the visitor).
+- **One instance or more:** the reminders worker runs where `REMINDERS_ENABLED=true`; with several instances, leave it on in only one. The chat's Socket.IO keeps its rooms in memory, so it needs a single instance (or sticky sessions and an adapter, not included).
+- **Files:** `UPLOADS_DIR` must be on a persistent disk, so the attachments survive a new deploy.
+- **Stopping:** on `SIGTERM` (a new deploy) the API finishes the reminder in progress, closes the sockets and the HTTP server after the requests in progress, and disconnects from the database. If that takes longer than `SHUTDOWN_TIMEOUT_MS`, it exits with an error before the platform kills it.
+- **Health check:** `GET /health` answers 503 when the database is down.
 
 ## Testing
 
@@ -153,7 +175,7 @@ npm run test:coverage  # report in coverage/index.html
 
 ### Continuous integration
 
-On every push to `master` and every pull request, [GitHub Actions](.github/workflows/ci.yml) starts a PostgreSQL 18 service and runs the type check, ESLint, the Prettier check and all tests with coverage. The coverage report is then sent to **SonarQube Cloud**, which checks the Quality Gate (bugs, vulnerabilities, code smells, duplication and coverage of new code).
+On every push to `master` and every pull request, [GitHub Actions](.github/workflows/ci.yml) starts a PostgreSQL 18 service and runs the type check, ESLint, the Prettier check, the production build and all tests with coverage. The coverage report is then sent to **SonarQube Cloud**, which checks the Quality Gate (bugs, vulnerabilities, code smells, duplication and coverage of new code).
 
 ## API endpoints
 
@@ -426,6 +448,7 @@ src/
 │   ├── events.ts          # typed EventEmitter for domain events (e.g. a message was saved)
 │   ├── mail/              # MailTransport interface and SMTP with Nodemailer
 │   ├── middlewares/       # 404 and error handlers, rate limits
+│   ├── server/            # HTTP timeouts for the proxy in front, and the orderly shutdown
 │   ├── schemas/           # shared Zod schemas (ids, names, pagination, PATCH helpers)
 │   ├── storage/           # FileStorage interface and its local disk implementation
 │   └── utils/             # helpers: omitUndefined, HH:mm ↔ minutes, clinic time zone ↔ UTC, cookie reader
