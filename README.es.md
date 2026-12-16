@@ -13,7 +13,7 @@ API REST para la gestión de una clínica con varios médicos: agenda de citas, 
 
 ## Funcionalidades
 
-- [x] Autenticación con JWT en cookies y control de acceso por roles
+- [x] Autenticación con JWT en cookies (web) o tokens Bearer (app móvil) y control de acceso por roles
 - [x] Gestión de médicos, servicios, horarios y días no laborables
 - [x] Perfiles de pacientes: registro propio o por recepción, búsqueda y paginación
 - [x] Agenda de citas: disponibilidad, agendar, cancelar y reprogramar, sin doble agendado
@@ -39,7 +39,7 @@ API REST para la gestión de una clínica con varios médicos: agenda de citas, 
 - **Framework web:** Express 5
 - **Base de datos:** PostgreSQL 18 (Docker)
 - **ORM:** Prisma 7 con el driver adapter de `pg`
-- **Autenticación:** JWT (jsonwebtoken) en cookies httpOnly, contraseñas hasheadas con bcrypt
+- **Autenticación:** JWT (jsonwebtoken) en cookies httpOnly o en el encabezado `Authorization: Bearer`, contraseñas hasheadas con bcrypt
 - **Validación:** Zod
 - **Calidad de código:** ESLint (typescript-eslint) y Prettier
 - **Pruebas:** Vitest, Supertest y cobertura con V8
@@ -185,13 +185,14 @@ Acceso: **Público** (sin sesión), **Autenticado** (cualquier usuario con sesi�
 
 ### Estado y autenticación
 
-| Método | Ruta             | Acceso      | Descripción                                                                                                                                                                  |
-| ------ | ---------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/health`        | Público     | Estado de la API y de la conexión a la base de datos (`200` disponible, `503` base de datos caída)                                                                           |
-| `POST` | `/auth/register` | Público     | Registra un paciente: cuenta y perfil (`firstName`, `lastName`, `birthDate`, `phone`, `whatsappOptIn` opcional) en una sola transacción (`201`; `409` si el email ya existe) |
-| `POST` | `/auth/login`    | Público     | Inicia sesión y crea la cookie httpOnly `access_token` (válida por 1 hora); `403` si la cuenta está desactivada                                                              |
-| `POST` | `/auth/logout`   | Público     | Borra la cookie de sesión (`204`)                                                                                                                                            |
-| `GET`  | `/auth/me`       | Autenticado | Devuelve el usuario autenticado                                                                                                                                              |
+| Método | Ruta             | Acceso      | Descripción                                                                                                                                                                                                                                                        |
+| ------ | ---------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/health`        | Público     | Estado de la API y de la conexión a la base de datos (`200` disponible, `503` base de datos caída)                                                                                                                                                                 |
+| `POST` | `/auth/register` | Público     | Registra un paciente: cuenta y perfil (`firstName`, `lastName`, `birthDate`, `phone`, `whatsappOptIn` opcional) en una sola transacción (`201`; `409` si el email ya existe)                                                                                       |
+| `POST` | `/auth/login`    | Público     | Inicia sesión y crea la cookie httpOnly `access_token` (válida por 1 hora); `403` si la cuenta está desactivada                                                                                                                                                    |
+| `POST` | `/auth/token`    | Público     | Inicia sesión desde la app móvil: devuelve `{ user, token, expiresAt }` en el cuerpo, sin cookie y con `Cache-Control: no-store`. El token va en `Authorization: Bearer <token>` (válido por 1 hora); los intentos fallidos cuentan junto con los de `/auth/login` |
+| `POST` | `/auth/logout`   | Público     | Borra la cookie de sesión (`204`)                                                                                                                                                                                                                                  |
+| `GET`  | `/auth/me`       | Autenticado | Devuelve el usuario autenticado                                                                                                                                                                                                                                    |
 
 ### Usuarios
 
@@ -220,7 +221,7 @@ Acceso: **Público** (sin sesión), **Autenticado** (cualquier usuario con sesi�
 | `PATCH` | `/doctors/:id`          | Admin   | Actualiza el perfil del médico (nombre, especialidad, cédula)                                                       |
 | `PUT`   | `/doctors/:id/services` | Admin   | Reemplaza la lista de servicios que ofrece el médico (`{ "serviceIds": [...] }`)                                    |
 
-Los servicios y médicos de la clínica son públicos, para que el sitio web los muestre a cualquier persona. Sin sesión, y para los pacientes, un médico llega como perfil público: nombre, especialidad, cédula profesional (pública en México) y los servicios activos, sin el id de usuario, el email ni el estado de la cuenta. El personal recibe el registro completo. Una petición que sí envía la cookie de sesión necesita una sesión válida (`401` si no).
+Los servicios y médicos de la clínica son públicos, para que el sitio web los muestre a cualquier persona. Sin sesión, y para los pacientes, un médico llega como perfil público: nombre, especialidad, cédula profesional (pública en México) y los servicios activos, sin el id de usuario, el email ni el estado de la cuenta. El personal recibe el registro completo. Una petición que sí envía una sesión (la cookie o un encabezado `Authorization`) necesita que sea válida (`401` si no).
 
 Para activar o desactivar a un médico se usa `PATCH /users/:userId` con `{ "active": false }`.
 
@@ -366,7 +367,7 @@ Los mensajes nunca se editan ni se borran. Enviar un mensaje también cuenta com
 
 ### Eventos en tiempo real (Socket.IO)
 
-El servidor de Socket.IO usa el mismo puerto que la API. La conexión se autentica con la misma cookie de sesión que la API REST: solo pueden conectarse pacientes y empleados de recepción, y el servidor cierra la conexión cuando la sesión expira o la cuenta se desactiva o cambia de rol.
+El servidor de Socket.IO usa el mismo puerto que la API. La conexión se autentica con la misma sesión que la API REST, la cookie o el token de la app móvil en `auth` (`io(url, { auth: { token } })`): solo pueden conectarse pacientes y empleados de recepción, y el servidor cierra la conexión cuando la sesión expira o la cuenta se desactiva o cambia de rol.
 
 | Dirección          | Evento                 | Datos                                  | Descripción                                                                                                                                   |
 | ------------------ | ---------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -502,7 +503,8 @@ src/
     │   ├── auth.docs.ts
     │   ├── auth.middleware.ts   # authenticate (sesión) y requireRole (permisos)
     │   ├── auth.routes.ts
-    │   └── auth.service.ts      # reglas de negocio (hash, JWT)
+    │   ├── auth.service.ts      # reglas de negocio (hash, JWT)
+    │   └── auth.token.ts        # lee el token Bearer del encabezado Authorization
     ├── chat/
     │   ├── chat.constants.ts
     │   ├── chat.controller.ts
@@ -593,7 +595,7 @@ Cada módulo agrupa su schema de validación, tipos, acceso a datos, controlador
 
 ## Seguridad
 
-- **Sesión:** el JWT viaja en una cookie httpOnly y `SameSite=Strict` (`Secure` en producción): los scripts de la página no pueden leerla y otros sitios no pueden enviarla.
+- **Sesión:** en el navegador, el JWT viaja en una cookie httpOnly y `SameSite=Strict` (`Secure` en producción): los scripts de la página no pueden leerla y otros sitios no pueden enviarla. La app móvil lo obtiene de `POST /auth/token`, lo guarda en el Keychain (iOS) o el Keystore (Android) y lo envía en el encabezado `Authorization`, que los navegadores nunca agregan por su cuenta, así que no abre la puerta a peticiones de otros sitios. Un JWT no se puede revocar antes de que expire: cerrar sesión en el teléfono lo borra, y una cuenta desactivada pierde el acceso de inmediato porque cada petición revisa la cuenta.
 - **Encabezados:** Helmet agrega una Content-Security-Policy (scripts solo del propio origen de la API), `X-Content-Type-Options: nosniff`, HSTS y protección contra clickjacking. Por eso la página demo carga su script desde `chat.js` en lugar de un `<script>` dentro del HTML.
 - **Límites de peticiones:** al pasar el límite, la API responde `429` con los encabezados estándar `RateLimit` y `RateLimit-Policy`, que indican cuándo volver a intentar.
 

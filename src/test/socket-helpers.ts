@@ -30,13 +30,15 @@ export const loginCookie = async (email: string) => {
   return cookie
 }
 
-// Resolves when the socket is connected; rejects with the server's error message
-export const connectSocket = (url: string, cookie?: string) =>
+// Resolves when the socket is connected; rejects with the server's error message. A browser sends
+// the cookie; the mobile app passes its token in auth
+export const connectSocket = (url: string, cookie?: string, auth?: Record<string, unknown>) =>
   new Promise<ClientSocket>((resolve, reject) => {
     const socket: ClientSocket = connectClient(url, {
       transports: ['websocket'],
       reconnection: false,
       ...(cookie ? { extraHeaders: { cookie } } : {}),
+      ...(auth ? { auth } : {}),
     })
     socket.once('connect', () => resolve(socket))
     socket.once('connect_error', (error) => {

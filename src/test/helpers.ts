@@ -98,6 +98,16 @@ export const loginAs = async (email: string) => {
 
 export type TestAgent = Awaited<ReturnType<typeof loginAs>>
 
+// Signs in as the mobile app does, and returns the session token it would keep
+export const loginToken = async (email: string) => {
+  const response = await request(app)
+    .post('/auth/token')
+    .send({ email, password: TEST_PASSWORD })
+    .expect(200)
+  const { token } = response.body as { token: string }
+  return token
+}
+
 // Tomorrow in clinic time: always in the future and inside the booking window
 export const tomorrow = () =>
   getLocalDate(new Date(Date.now() + 24 * 60 * 60 * 1000), env.CLINIC_TIMEZONE)

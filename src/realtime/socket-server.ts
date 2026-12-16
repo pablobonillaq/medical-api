@@ -12,9 +12,16 @@ import { registerChatHandlers } from './chat-handlers.js'
 
 const CHAT_ROLES: readonly Role[] = ['patient', 'employee']
 
-// Same session as the REST API: the httpOnly cookie travels with the handshake request
+// Same session as the REST API: the token the mobile app passes as io(url, { auth: { token } }), or
+// the httpOnly cookie that travels with the browser's handshake request
+const handshakeToken = ({ handshake }: AppSocket) => {
+  const { token } = handshake.auth as { token?: unknown }
+  if (token !== undefined) return typeof token === 'string' ? token : ''
+  return readCookie(handshake.headers.cookie, ACCESS_TOKEN_COOKIE)
+}
+
 const authenticateSocket = async (socket: AppSocket) => {
-  const token = readCookie(socket.handshake.headers.cookie, ACCESS_TOKEN_COOKIE)
+  const token = handshakeToken(socket)
   if (!token) throw new UnauthorizedError()
 
   const { userId, expiresAt } = authService.verifyToken(token)

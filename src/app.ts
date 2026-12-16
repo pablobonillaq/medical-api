@@ -38,7 +38,9 @@ export const createApp = ({
 
   app.use('/health', healthRouter)
   app.use(limits.general)
+  // One counter for both ways of signing in (browser and mobile app), so they do not add up
   app.use('/auth/login', limits.login)
+  app.use('/auth/token', limits.login)
   app.use('/auth/register', limits.register)
   // The upload limit counts per user, so the session is checked first
   app.post('/patients/:patientId/attachments', authenticate, limits.upload)

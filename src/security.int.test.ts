@@ -45,6 +45,19 @@ describe('security (integration)', () => {
     expect(blocked.headers['ratelimit-policy']).toBeDefined()
   })
 
+  it('counts the failed sign-ins of the browser and the mobile app together', async () => {
+    const app = createLimitedApp()
+    const user = await createUser('employee')
+    const signIn = (path: string, password: string) =>
+      request(app).post(path).send({ email: user.email, password })
+
+    for (let i = 0; i < 5; i += 1) await signIn('/auth/login', 'wrong-password').expect(401)
+    for (let i = 0; i < 5; i += 1) await signIn('/auth/token', 'wrong-password').expect(401)
+
+    await signIn('/auth/token', TEST_PASSWORD).expect(429)
+    await signIn('/auth/login', TEST_PASSWORD).expect(429)
+  })
+
   it('allows 5 sign-ups per hour from the same IP', async () => {
     const app = createLimitedApp()
 

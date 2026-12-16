@@ -38,6 +38,25 @@ export const authPaths: ZodOpenApiPathsObject = {
       },
     },
   },
+  '/auth/token': {
+    post: {
+      tags: ['Auth'],
+      summary: 'Sign in from the mobile app',
+      description:
+        'The same sign-in as /auth/login, but the session token comes in the body ' +
+        '({ user, token, expiresAt }) instead of a cookie. Send it as "Authorization: Bearer <token>" ' +
+        '(and as auth.token in Socket.IO). It lasts 1 hour; it cannot be revoked, so the app signs out ' +
+        'by deleting it. Failed attempts count together with /auth/login.',
+      security: [],
+      requestBody: jsonBody(loginSchema),
+      responses: {
+        200: { description: 'The signed-in user, the token and when it expires' },
+        ...errors(400, 401),
+        403: { description: 'The account is disabled' },
+        ...errors(429),
+      },
+    },
+  },
   '/auth/logout': {
     post: {
       tags: ['Auth'],

@@ -13,7 +13,7 @@ REST API for managing a multi-doctor clinic: appointment scheduling, electronic 
 
 ## Features
 
-- [x] JWT authentication with cookies and role-based access control
+- [x] JWT authentication with cookies (web) or Bearer tokens (mobile app) and role-based access control
 - [x] Management of doctors, services, schedules and days off
 - [x] Patient profiles: self-registration or front-desk registration, search and pagination
 - [x] Appointment scheduling: availability, booking, cancelling and rescheduling, with no double booking
@@ -39,7 +39,7 @@ REST API for managing a multi-doctor clinic: appointment scheduling, electronic 
 - **Web framework:** Express 5
 - **Database:** PostgreSQL 18 (Docker)
 - **ORM:** Prisma 7 with the `pg` driver adapter
-- **Authentication:** JWT (jsonwebtoken) in httpOnly cookies, passwords hashed with bcrypt
+- **Authentication:** JWT (jsonwebtoken) in httpOnly cookies or in the `Authorization: Bearer` header, passwords hashed with bcrypt
 - **Validation:** Zod
 - **Code quality:** ESLint (typescript-eslint) and Prettier
 - **Testing:** Vitest, Supertest and V8 coverage
@@ -185,13 +185,14 @@ Access: **Public** (no session), **Authenticated** (any logged-in user), **Admin
 
 ### Health and authentication
 
-| Method | Path             | Access        | Description                                                                                                                                                                      |
-| ------ | ---------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/health`        | Public        | API status and database connection (`200` up, `503` database down)                                                                                                               |
-| `POST` | `/auth/register` | Public        | Registers a patient: account and profile (`firstName`, `lastName`, `birthDate`, `phone`, optional `whatsappOptIn`) in one transaction (`201`; `409` if the email already exists) |
-| `POST` | `/auth/login`    | Public        | Logs in and sets the `access_token` httpOnly cookie (valid for 1 hour); `403` if the account is disabled                                                                         |
-| `POST` | `/auth/logout`   | Public        | Clears the session cookie (`204`)                                                                                                                                                |
-| `GET`  | `/auth/me`       | Authenticated | Returns the authenticated user                                                                                                                                                   |
+| Method | Path             | Access        | Description                                                                                                                                                                                                                                          |
+| ------ | ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/health`        | Public        | API status and database connection (`200` up, `503` database down)                                                                                                                                                                                   |
+| `POST` | `/auth/register` | Public        | Registers a patient: account and profile (`firstName`, `lastName`, `birthDate`, `phone`, optional `whatsappOptIn`) in one transaction (`201`; `409` if the email already exists)                                                                     |
+| `POST` | `/auth/login`    | Public        | Logs in and sets the `access_token` httpOnly cookie (valid for 1 hour); `403` if the account is disabled                                                                                                                                             |
+| `POST` | `/auth/token`    | Public        | Logs in from the mobile app: returns `{ user, token, expiresAt }` in the body, with no cookie and `Cache-Control: no-store`. The token goes in `Authorization: Bearer <token>` (valid for 1 hour); failed attempts count together with `/auth/login` |
+| `POST` | `/auth/logout`   | Public        | Clears the session cookie (`204`)                                                                                                                                                                                                                    |
+| `GET`  | `/auth/me`       | Authenticated | Returns the authenticated user                                                                                                                                                                                                                       |
 
 ### Users
 
@@ -220,7 +221,7 @@ Access: **Public** (no session), **Authenticated** (any logged-in user), **Admin
 | `PATCH` | `/doctors/:id`          | Admin  | Updates the doctor's profile (name, specialty, license number)                                                      |
 | `PUT`   | `/doctors/:id/services` | Admin  | Replaces the list of services the doctor offers (`{ "serviceIds": [...] }`)                                         |
 
-The clinic's services and doctors are public, so the website can show them to anyone. Without a session, and for patients, a doctor comes as a public profile: name, specialty, license number (public in Mexico) and the active services, without the user id, email or account status. Staff get the whole record. A request that does send the session cookie still needs a valid session (`401` otherwise).
+The clinic's services and doctors are public, so the website can show them to anyone. Without a session, and for patients, a doctor comes as a public profile: name, specialty, license number (public in Mexico) and the active services, without the user id, email or account status. Staff get the whole record. A request that does send a session (the cookie or an `Authorization` header) still needs a valid one (`401` otherwise).
 
 To enable or disable a doctor, use `PATCH /users/:userId` with `{ "active": false }`.
 
@@ -366,7 +367,7 @@ Messages are never edited or deleted. Sending a message also counts as reading e
 
 ### Real-time events (Socket.IO)
 
-The Socket.IO server shares the API's port. The connection is authenticated with the same session cookie as the REST API: only patients and front desk employees can connect, and the server closes the connection when the session expires or the account is disabled or changes role.
+The Socket.IO server shares the API's port. The connection is authenticated with the same session as the REST API, the cookie or the mobile app's token in `auth` (`io(url, { auth: { token } })`): only patients and front desk employees can connect, and the server closes the connection when the session expires or the account is disabled or changes role.
 
 | Direction       | Event                  | Payload                                | Description                                                                                                                                 |
 | --------------- | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -502,7 +503,8 @@ src/
     │   ├── auth.docs.ts
     │   ├── auth.middleware.ts   # authenticate (session) and requireRole (permissions)
     │   ├── auth.routes.ts
-    │   └── auth.service.ts      # business rules (hashing, JWT)
+    │   ├── auth.service.ts      # business rules (hashing, JWT)
+    │   └── auth.token.ts        # reads the Bearer token of the Authorization header
     ├── chat/
     │   ├── chat.constants.ts
     │   ├── chat.controller.ts
@@ -593,7 +595,7 @@ Each module groups its validation schema, types, data access, controller, routes
 
 ## Security
 
-- **Session:** the JWT travels in an httpOnly, `SameSite=Strict` cookie (`Secure` in production): page scripts cannot read it and other sites cannot send it.
+- **Session:** in the browser, the JWT travels in an httpOnly, `SameSite=Strict` cookie (`Secure` in production): page scripts cannot read it and other sites cannot send it. The mobile app gets it from `POST /auth/token`, keeps it in the Keychain (iOS) or the Keystore (Android) and sends it in the `Authorization` header, which browsers never add on their own, so it opens no way for cross-site requests. A JWT cannot be revoked before it expires: signing out on the phone deletes it, and a disabled account loses access at once because every request checks the account.
 - **Headers:** Helmet sets a Content-Security-Policy (scripts only from the API's own origin), `X-Content-Type-Options: nosniff`, HSTS and anti-framing headers. That is why the demo page loads its script from `chat.js` instead of an inline `<script>`.
 - **Rate limits:** over the limit, the API answers `429` with the standard `RateLimit` and `RateLimit-Policy` headers, which say when to try again.
 

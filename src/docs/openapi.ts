@@ -36,7 +36,8 @@ chat with the front desk and appointment reminders.
 
 **How to try it from this page:** run \`POST /auth/login\` with "Try it out".
 The session is saved in an httpOnly cookie (\`${ACCESS_TOKEN_COOKIE}\`, 1 hour) and the
-browser sends it with every other request made from this page.
+browser sends it with every other request made from this page. The mobile app signs in with
+\`POST /auth/token\` instead and sends the token as \`Authorization: Bearer <token>\`.
 
 The request bodies and parameters shown here come from the same Zod schemas that
 validate the requests, so they never fall behind the code.
@@ -71,8 +72,9 @@ export const buildOpenApiDocument = () =>
           'Patients and front desk. Real-time events use Socket.IO on the same server (see the README).',
       },
     ],
-    // Every operation needs the session cookie unless it says otherwise
-    security: [{ sessionCookie: [] }],
+    // Every operation needs a session, in the cookie or in the Authorization header, unless it says
+    // otherwise
+    security: [{ sessionCookie: [] }, { bearerToken: [] }],
     components: {
       securitySchemes: {
         sessionCookie: {
@@ -80,6 +82,12 @@ export const buildOpenApiDocument = () =>
           in: 'cookie',
           name: ACCESS_TOKEN_COOKIE,
           description: 'Set by POST /auth/login. The browser sends it automatically.',
+        },
+        bearerToken: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'The token of POST /auth/token, for the mobile app.',
         },
       },
     },

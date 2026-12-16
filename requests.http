@@ -146,6 +146,25 @@ POST {{baseUrl}}/auth/logout
 GET {{baseUrl}}/auth/me
 
 
+### Mobile app login → 200, the token in the body and no cookie
+# Login de la app móvil → 200, el token en el cuerpo y sin cookie
+# @name mobileLogin
+POST {{baseUrl}}/auth/token
+Content-Type: application/json
+
+{ "email": "{{patientEmail}}", "password": "{{patientPassword}}" }
+
+### Current user with the mobile app's token → 200
+# Usuario actual con el token de la app móvil → 200
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{mobileLogin.response.body.$.token}}
+
+### Malformed Authorization header → 401 (never a visitor)
+# Encabezado Authorization mal formado → 401 (nunca un visitante)
+GET {{baseUrl}}/services
+Authorization: Bearer not-a-jwt
+
+
 # =============================================================================
 # Users (admin) / Usuarios (admin)
 # =============================================================================

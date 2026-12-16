@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../db/prisma.js'
-import { createPatient, createUser, resetDatabase } from '../test/helpers.js'
+import { createPatient, createUser, loginToken, resetDatabase } from '../test/helpers.js'
 import {
   connectSocket,
   loginCookie,
@@ -38,8 +38,8 @@ describe('socket server (integration)', () => {
     await prisma.$disconnect()
   })
 
-  const connect = async (cookie?: string) => {
-    const socket = await connectSocket(url, cookie)
+  const connect = async (cookie?: string, auth?: Record<string, unknown>) => {
+    const socket = await connectSocket(url, cookie, auth)
     openSockets.push(socket)
     return socket
   }
@@ -53,6 +53,20 @@ describe('socket server (integration)', () => {
     expect(socket.connected).toBe(true)
     expect(await io.in(userRoom(userId)).fetchSockets()).toHaveLength(1)
     expect(await io.in(STAFF_ROOM).fetchSockets()).toHaveLength(0)
+  })
+
+  it("accepts the mobile app's token, passed in auth", async () => {
+    const patient = await createPatient()
+    const token = await loginToken(patient.user?.email ?? '')
+
+    const socket = await connect(undefined, { token })
+
+    expect(socket.connected).toBe(true)
+    expect(await io.in(userRoom(patient.user?.id ?? '')).fetchSockets()).toHaveLength(1)
+  })
+
+  it('rejects a token in auth that is not a string', async () => {
+    await expect(connect(undefined, { token: 42 })).rejects.toThrow('Authentication required')
   })
 
   it('puts every front desk socket in the staff room', async () => {
